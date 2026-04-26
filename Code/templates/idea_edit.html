@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="card p-4">
+      <h4>Edit Idea</h4>
+      <form method="POST" enctype="multipart/form-data">
+        <div class="mb-3">
+          <label class="form-label">Title</label>
+          <input required name="title" class="form-control" value="{{ idea[1] }}">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Description</label>
+          <textarea required name="description" rows="6" class="form-control">{{ idea[2] }}</textarea>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Replace Image (optional)</label>
+          <input type="file" name="photo" class="form-control">
+          {% if idea[3] %}
+          <img src="{{ url_for('static', filename='uploads/' + idea[3]) }}" class="img-fluid mt-2 rounded" style="max-height:140px">
+          {% endif %}
+        </div>
+        <div class="d-grid">
+          <button class="btn btn-info">Update</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

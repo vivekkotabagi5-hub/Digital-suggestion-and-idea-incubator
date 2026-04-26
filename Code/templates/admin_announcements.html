@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<h3><i class="fa fa-bullhorn text-info me-2"></i>Manage Announcements</h3>
+<a class="btn btn-teal mb-3" href="{{ url_for('announcement_submit') }}"><i class="fa fa-plus"></i> Add Announcement</a>
+<div class="row">
+  {% for ann in announcements %}
+  <div class="col-md-6 mb-4">
+    <div class="card border-announcement h-100">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center">
+          <h5 class="card-title text-info">{{ ann[1] }}</h5>
+          <div>
+            <a href="{{ url_for('announcement_edit', announcement_id=ann[0]) }}" class="btn btn-sm btn-outline-info"><i class="fa fa-edit"></i></a>
+            <form method="POST" action="{{ url_for('announcement_delete', announcement_id=ann[0]) }}" style="display:inline" onsubmit="return confirm('Delete this announcement?')">
+              <button class="btn btn-sm btn-outline-danger"><i class="fa fa-trash"></i></button>
+            </form>
+          </div>
+        </div>
+        <div class="text-muted small mb-1">By {{ ann[3] }} • <span class="localtime">{{ ann[5] }}</span></div>
+        <div>{{ ann[2] }}</div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

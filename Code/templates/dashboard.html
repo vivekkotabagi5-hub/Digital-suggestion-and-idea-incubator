@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row">
+  <div class="col-lg-2 d-none d-lg-block">
+    <div class="sticky-sidebar">
+      <ul class="nav flex-column mt-3">
+        <li class="nav-item"><a class="nav-link {% if request.endpoint=='dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}"><i class="fa fa-home me-2"></i>Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('submit') }}"><i class="fa fa-lightbulb me-2"></i>Submit Idea or Suggestion</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('trending_view') }}"><i class="fa fa-fire me-2"></i>Trending</a></li>
+        {% if session.get('role') == 'admin' %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('admin_announcements') }}"><i class="fa fa-bullhorn me-2"></i>Announcements</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('admin_users') }}"><i class="fa fa-users-cog me-2"></i>Manage Users</a></li>
+        {% endif %}
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('logout') }}"><i class="fa fa-sign-out-alt me-2"></i>Logout</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="rules-box mb-4">
+      <b>Rules & Regulations</b>
+      <ul class="mb-1 mt-1">
+        <li>The platform must be used responsibly and appropriately.</li>
+        <li>All content (ideas, photos, comments) must remain appropriate.</li>
+        <li>The admin/host has full authority to manage violations.</li>
+      </ul>
+    </div>
+    {% for ann in announcements %}
+    <div class="card mb-4 border-announcement">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center">
+          <h5 class="card-title text-info"><i class="fa fa-bullhorn me-2"></i>{{ ann[1] }}</h5>
+          {% if session.get('role') == 'admin' and session.get('user_id') == ann[4] %}
+          <div>
+            <a href="{{ url_for('announcement_edit', announcement_id=ann[0]) }}" class="btn btn-sm btn-outline-info"><i class="fa fa-edit"></i></a>
+            <form method="POST" action="{{ url_for('announcement_delete', announcement_id=ann[0]) }}" style="display:inline" onsubmit="return confirm('Delete this announcement?')">
+              <button class="btn btn-sm btn-outline-danger"><i class="fa fa-trash"></i></button>
+            </form>
+          </div>
+          {% endif %}
+        </div>
+        <div class="text-muted small mb-1">By {{ ann[3] }} • <span class="localtime">{{ ann[5] }}</span></div>
+        <div>{{ ann[2] }}</div>
+      </div>
+    </div>
+    {% endfor %}
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h3 class="mb-0">All Submissions</h3>
+      <div>
+        <a class="btn btn-teal" href="{{ url_for('submit') }}"><i class="fa fa-plus me-2"></i> New Idea or Suggestion</a>
+        {% if session.get('role') == 'admin' %}
+          <a class="btn btn-outline-info ms-2" href="{{ url_for('announcement_submit') }}"><i class="fa fa-bullhorn me-2"></i>Add Announcement</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="row">
+      {% for idea in ideas %}
+      <div class="col-md-6 mb-4">
+        <div class="card h-100{% if idea[11] %} border-pinned{% endif %}">
+          {% if idea[3] %}
+            <img src="{{ url_for('static', filename='uploads/' + idea[3]) }}" class="card-img-top" style="height:220px; object-fit:cover;">
+          {% else %}
+            <div style="height:220px;"></div>
+          {% endif %}
+          <div class="card-body d-flex flex-column">
+            <h5 class="card-title text-capitalize">{{ idea[1] }}</h5>
+            <p class="card-text" style="flex:1;">{{ idea[2][:120] }}{% if idea[2]|length > 120 %}...{% endif %}</p>
+            <div class="small text-muted mb-2">By: {{ idea[4] }}</div>
+            <div class="small text-muted mb-1">
+              <i class="fa fa-comment-dots"></i> {{ idea[9] }} comment{{ 's' if idea[9]!=1 else '' }}
+            </div>
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <a class="btn btn-sm btn-primary me-1" href="{{ url_for('idea_detail', idea_id=idea[0]) }}">View</a>
+                <button class="btn btn-sm vote-btn" data-id="{{ idea[0] }}" data-vote="1" title="Like">
+                  <i class="fa fa-thumbs-up"></i>
+                  <span class="badge">{{ idea[6] }}</span>
+                </button>
+                <button class="btn btn-sm vote-btn" data-id="{{ idea[0] }}" data-vote="-1" title="Dislike">
+                  <i class="fa fa-thumbs-down"></i>
+                  <span class="badge">{{ idea[7] }}</span>
+                </button>
+              </div>
+              <div>
+                {% if session.get('role') == 'admin' or session.get('user_id') == idea[5] %}
+                  <a href="{{ url_for('idea_edit', idea_id=idea[0]) }}" class="btn btn-sm btn-outline-info me-1">Edit</a>
+                  <form method="POST" action="{{ url_for('delete_idea', idea_id=idea[0]) }}" style="display:inline" onsubmit="return confirm('Delete this idea?')">
+                    <button class="btn btn-sm btn-danger">Delete</button>
+                  </form>
+                {% endif %}
+                {% if session.get('role') == 'admin' %}
+                  {% if not idea[11] %}
+                  <form method="POST" action="{{ url_for('idea_pin', idea_id=idea[0]) }}" style="display:inline">
+                    <button class="btn btn-sm btn-warning ms-1"><i class="fa fa-thumbtack"></i> Pin</button>
+                  </form>
+                  {% else %}
+                  <form method="POST" action="{{ url_for('idea_unpin', idea_id=idea[0]) }}" style="display:inline">
+                    <button class="btn btn-sm btn-secondary ms-1"><i class="fa fa-thumbtack"></i> Unpin</button>
+                  </form>
+                  {% endif %}
+                {% endif %}
+              </div>
+            </div>
+            {% if idea[11] %}
+              <div class="mt-2 small text-warning"><i class="fa fa-thumbtack"></i> Pinned by Host</div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="col-lg-3">
+    <div class="card mb-3 p-3">
+      <h6 class="mb-2">Trending</h6>
+      <ul class="list-unstyled mb-0">
+        {% for t in trending %}
+        <li class="mb-2">
+          <a href="{{ url_for('idea_detail', idea_id=t[0]) }}" class="text-info">{{ t[1] }}</a>
+          <div class="small text-muted">
+            Score: {{ t[8] }} • Likes: {{ t[6] }} • Dislikes: {{ t[7] }} • Comments: {{ t[9] }}
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% if session.get('role') == 'admin' %}
+    <div class="card p-3">
+      <h6>Host Panel</h6>
+      <a class="btn btn-sm btn-outline-primary w-100 mb-2" href="{{ url_for('admin_users') }}">Manage Users</a>
+      <a class="btn btn-sm btn-outline-info w-100" href="{{ url_for('admin_announcements') }}">Manage Announcements</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

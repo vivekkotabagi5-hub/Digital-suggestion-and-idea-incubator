@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Digital Suggestion and Idea Incubator for College Innovation</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/luxon@3.4.4/build/global/luxon.min.js"></script>
+</head>
+
+<body>
+
+<!-- ⭐ DARK NAVBAR WITH CENTERED CLICKABLE BRAND + TOP SPACE ⭐ -->
+<nav class="navbar navbar-dark bg-dark mb-0" style="margin-top:15px;">
+  <div class="container-fluid px-4 position-relative">
+
+    <!-- CENTERED BRAND (CLICKABLE) -->
+    <a class="navbar-brand fw-bold mx-auto position-absolute start-50 translate-middle-x"
+       href="{{ url_for('dashboard') }}"
+       style="cursor:pointer;">
+      <i class="fa fa-lightbulb me-2 text-warning"></i>
+      Digital Suggestion & Idea Incubator for College Innovation
+    </a>
+
+    <!-- RIGHT SIDE LOGIN / LOGOUT -->
+    <div class="ms-auto">
+      {% if session.get('username') %}
+        <span class="me-3 small text-light">
+          Hi, <strong>{{ session.get('username') }}</strong>
+        </span>
+        <a class="btn btn-outline-light btn-sm" href="{{ url_for('logout') }}">Logout</a>
+      {% else %}
+        <a class="btn btn-outline-light btn-sm" href="{{ url_for('login') }}">Login</a>
+      {% endif %}
+    </div>
+
+  </div>
+</nav>
+
+<!-- ⭐ MAIN CONTENT ⭐ -->
+<main class="container my-4">
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ 'info' if category=='message' else category }} alert-dismissible fade show" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+<!-- ⭐ HUMAN-FRIENDLY TIME DISPLAY (TIMEZONE FIXED) ⭐ -->
+<script>
+window.addEventListener("DOMContentLoaded", ()=>{
+  document.querySelectorAll(".localtime").forEach(el=>{
+    let dt = el.textContent.trim();
+    if (!dt) return;
+    try {
+      // Parse the UTC time from database and tell Luxon it's UTC
+      let dtLux = luxon.DateTime.fromSQL(dt, { zone: 'utc' });
+      if (!dtLux.isValid) dtLux = luxon.DateTime.fromISO(dt, { zone: 'utc' });
+      if (!dtLux.isValid) { el.innerHTML = dt; return; }
+
+      // Convert to local time and compare
+      let now = luxon.DateTime.local();
+      let dtLocal = dtLux.toLocal();
+      let diff = now.diff(dtLocal, ["days","hours","minutes"]).toObject();
+      let result = '';
+
+      if (diff.days < 1 && diff.days >= 0) {
+        if (diff.hours < 1) {
+          let min = Math.floor(diff.minutes);
+          if (min <= 0) result = "just now";
+          else if (min === 1) result = "1 min ago";
+          else result = min + " min ago";
+        } else {
+          let hr = Math.floor(diff.hours);
+          result = hr === 1 ? "1 hour ago" : hr + " hours ago";
+        }
+      } else if (diff.days >= 1) {
+        let days = Math.floor(diff.days);
+        result = days === 1 ? "1 day ago" : days + " days ago";
+      } else {
+        // Future time (fallback to formatted date)
+        result = dtLocal.toFormat('MMM d, yyyy h:mm a');
+      }
+
+      el.innerHTML = result;
+    } catch(err) {
+      el.innerHTML = dt;
+    }
+  });
+});
+</script>
+
+</body>
+</html>

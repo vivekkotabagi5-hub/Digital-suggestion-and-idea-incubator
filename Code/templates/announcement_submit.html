@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="card p-4">
+      <h4>Add Announcement</h4>
+      <form method="POST">
+        <div class="mb-3">
+          <label class="form-label">Title</label>
+          <input required name="title" class="form-control">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Description</label>
+          <textarea required name="description" rows="5" class="form-control"></textarea>
+        </div>
+        <div class="d-grid">
+          <button class="btn btn-info">Submit Announcement</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

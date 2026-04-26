@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Manage Users</h3>
+<table class="table">
+  <thead><tr><th>ID</th><th>Username</th><th>Role</th><th>Action</th></tr></thead>
+  <tbody>
+    {% for u in users %}
+    <tr>
+      <td>{{ u[0] }}</td>
+      <td>{{ u[1] }}</td>
+      <td>{{ u[2] }}</td>
+      <td>
+        {% if u[2] != 'admin' %}
+        <form method="POST" action="{{ url_for('admin_delete_user', user_id=u[0]) }}" onsubmit="return confirm('Delete user and all their content?');">
+          <button class="btn btn-sm btn-danger">Delete</button>
+        </form>
+        {% else %}
+        <span class="text-muted">—</span>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

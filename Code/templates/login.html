@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center align-items-center min-vh-80" style="min-height:74vh">
+  <div class="col-md-7 text-center d-none d-md-block">
+    <!-- Correct image filename -->
+   <img src="{{ url_for('static', filename='college.jpg') }}" 
+     alt="Login Banner" 
+     class="img-fluid mb-3" 
+     style="max-width:750px; border-radius: 15px;">
+  </div>
+
+  <div class="col-md-5">
+    <div class="glass-card p-5">
+      <h3 class="mb-4 fw-bold">Login</h3>
+      <form method="POST" action="{{ url_for('login') }}">
+
+        <div class="mb-3">
+          <label class="form-label">Username</label>
+          <div class="input-group">
+            <span class="input-group-text bg-transparent border-0"><i class="fa fa-user"></i></span>
+            <input required name="username" class="form-control" placeholder="Username">
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Password</label>
+          <div class="input-group">
+            <span class="input-group-text bg-transparent border-0"><i class="fa fa-lock"></i></span>
+            <input required name="password" type="password" class="form-control" placeholder="Password">
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Login as</label>
+          <select name="role" class="form-select">
+            <option value="user" selected>User</option>
+            <option value="admin">Host / Admin</option>
+          </select>
+        </div>
+
+        <div class="d-grid">
+          <button class="btn btn-primary btn-lg">LOGIN</button>
+        </div>
+      </form>
+
+      <hr class="my-4">
+      <div class="text-center small muted">
+        Don't have an account? <a href="{{ url_for('register') }}"> Register </a>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

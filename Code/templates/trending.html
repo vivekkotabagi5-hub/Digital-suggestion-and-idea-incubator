@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<h3><i class="fa fa-fire text-danger me-2"></i>Trending Ideas</h3>
+<div class="row">
+  {% for idea in ideas %}
+  <div class="col-md-6 mb-3">
+    <div class="card p-2">
+      <h5>{{ idea[1] }}</h5>
+      <p class="text-muted">{{ idea[2][:140] }}{% if idea[2]|length>140 %}...{% endif %}</p>
+      <div class="small text-muted">
+        Net Score: {{ idea[8] }}
+        • Likes: {{ idea[6] }}
+        • Dislikes: {{ idea[7] }}
+        • Comments: {{ idea[9] }}
+      </div>
+      <a href="{{ url_for('idea_detail', idea_id=idea[0]) }}" class="btn btn-sm btn-primary mt-2">View</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

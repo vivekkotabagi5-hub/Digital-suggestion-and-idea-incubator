@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="card p-4">
+      <h4>Submit New Idea or Suggestion</h4>
+      <form method="POST" enctype="multipart/form-data">
+        <div class="mb-3">
+          <label class="form-label">Title</label>
+          <input required name="title" class="form-control">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Description</label>
+          <textarea required name="description" rows="6" class="form-control"></textarea>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Photo (optional)</label>
+          <input type="file" name="photo" class="form-control">
+        </div>
+        <div class="d-grid">
+          <button class="btn btn-teal">Submit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
